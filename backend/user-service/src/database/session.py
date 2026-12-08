@@ -3,6 +3,7 @@ from typing import Annotated
 from dotenv import load_dotenv
 
 from .base import Base
+from users.models import Users
 
 from fastapi import APIRouter, Depends
 
