@@ -1,3 +1,5 @@
+
+
 from fastapi import HTTPException, status
 
 from database.session import SessionDep
@@ -20,3 +22,6 @@ async def authenticate(username: str, password: str, session: SessionDep):
             detail='Неправильно введенный пароль'
         )
     return user
+
+
+    
