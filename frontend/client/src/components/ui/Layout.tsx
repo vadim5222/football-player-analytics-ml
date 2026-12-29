@@ -10,10 +10,8 @@ const Layout = () => {
             <a href="/" className="logo">Лого сайта</a>
             <nav>
                 <ul>
-                    <Link to='/'>Ссылка 1</Link>
-                    <Link to='/'>Ссылка 2</Link>
-                    <Link to='/'>Ссылка 3</Link>
-                    <Link to='/'>Ссылка 4</Link>
+                    <Link to='/auth/register'>Регистрация</Link>
+                    <Link to='/auth/login'>Вход</Link>
                 </ul>
             </nav>
         </header>

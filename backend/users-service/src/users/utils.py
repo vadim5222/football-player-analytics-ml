@@ -17,7 +17,7 @@ from tokens.schemas import TokenData
 
 from .models import Users
 
-from database.session import SessionDep
+from database.depends import SessionDep
 
 load_dotenv()
 
