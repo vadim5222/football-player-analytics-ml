@@ -6,7 +6,7 @@ from database.session import SessionDep
 
 from .security import verify_password
 
-from users.utils import get_user
+from accounts.utils import get_user
 
 
 async def authenticate(username: str, password: str, session: SessionDep):

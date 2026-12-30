@@ -3,7 +3,8 @@ from typing import Annotated
 from dotenv import load_dotenv
 
 from .base import Base
-from users.models import Users
+from accounts.models import Accounts, Role, Role_permission, Permissions
+from session.models import Session
 
 from fastapi import APIRouter, Depends
 
