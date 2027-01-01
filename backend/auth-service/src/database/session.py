@@ -5,6 +5,7 @@ from dotenv import load_dotenv
 from .base import Base
 from accounts.models import Accounts, Role, Role_permission, Permissions
 from session.models import Session
+from tokens.models import RefreshToken
 
 from fastapi import APIRouter, Depends
 

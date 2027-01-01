@@ -1,3 +1,7 @@
+import os
+from dotenv import load_dotenv
+
+
 from typing import Annotated
 from datetime import timedelta
 
@@ -14,11 +18,23 @@ from accounts.schemas import RegisterShema, PublicSchema
 from accounts.utils import get_user
 
 
-from tokens.service import create_access_token
+from tokens.service import (
+    create_access_token,
+    create_refresh_token,
+    hash_refresh_token,
+    save_refresh_token
+)
 from tokens.schemas import Token
 
 from database.session import SessionDep
 
+
+from session.service import create_session
+
+load_dotenv()
+
+
+SESSION_EXPIRE_DAYS = os.getenv('SESSION_EXPIRE_DAYS')
 
 auth_router = APIRouter()
 
@@ -48,25 +64,59 @@ async def login(session: SessionDep, form_data: Annotated[OAuth2PasswordRequestF
         user = await authenticate(username=form_data.username, password=form_data.password, session=session)
         if not user:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
+                status_code=status.HTTP_401_UNAUTHORIZED,
                 detail='Неправильный логин или пароль'
                 )
+        new_session = await create_session(
+            user_id=user.id,
+            db_session=session
+        )
+
+
         access_token_expire = timedelta(minutes=15)
         access_token = create_access_token(data={
-            'sub': user.username
+            'sub': str(user.id)
         }, expire_delta=access_token_expire)
-        response.set_cookie(
+
+
+        refresh_token = create_refresh_token(
+            session_id=new_session,
+            data={
+                'sub': str(user.id)
+            }
+        )
+
+        refresh, expired_at = refresh_token
+
+        hash_token = hash_refresh_token(
+            refresh_token=refresh
+        )
+
+        await save_refresh_token(
+            session_id=new_session,
+            token_hash=hash_token,
+            expired_at=expired_at,
+            session=session
+        )
+
+        await session.commit()
+    
+    except HTTPException:
+        await session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail='Неправильный логин или пароль'  
+            )
+    except Exception:
+        await session.rollback()
+        raise 
+    response.set_cookie(
             key='access_token',
             value=access_token,
-            max_age=timedelta(minutes=15),
+            max_age=900,
             httponly=True,
             samesite='lax'
         )
-        return Token(access_token=access_token, token_type='bearer')
-    except HTTPException:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail='Неправильный логин или пароль'  
-            )
+    return Token(access_token=access_token, refresh_token=refresh, token_type='bearer')
 
     

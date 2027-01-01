@@ -3,14 +3,14 @@ from pydantic import BaseModel, EmailStr
 
 
 
-class Base(BaseModel):
+class BaseSchema(BaseModel):
     username: str
     email: EmailStr
 
 
-class RegisterShema(Base):
+class RegisterShema(BaseSchema):
     password: str
 
 
-class PublicSchema(Base):
+class PublicSchema(BaseSchema):
     id: int

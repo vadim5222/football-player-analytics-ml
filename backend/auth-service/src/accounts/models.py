@@ -22,7 +22,7 @@ class Accounts(Base):
 
     hash_password: Mapped[str] = mapped_column(String)
 
-    role_id: Mapped[int] = mapped_column(ForeignKey('role.id'))
+    role_id: Mapped[int] = mapped_column(ForeignKey('role.id'), default=2)
 
     role: Mapped['Role'] = relationship(back_populates='users')
 

@@ -24,7 +24,7 @@ load_dotenv()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl='login')
 
 
-SECRET_KEY = os.getenv('SECRET_KEY')
+ACCESS_SECRET_KEY = os.getenv('ACCESS_SECRET_KEY')
 ALGORITHM = os.getenv('ALGORITHM')
 
 
@@ -37,7 +37,7 @@ async def get_user(username: str, session: SessionDep):
 
 async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], session: SessionDep):
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, ACCESS_SECRET_KEY, algorithms=[ALGORITHM])
         username = payload.get('sub')
         if not username:
             raise HTTPException(
