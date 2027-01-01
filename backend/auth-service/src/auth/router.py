@@ -10,8 +10,8 @@ from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.responses import Response
 
 
-from .security import get_passowrd_hash
-from .service import authenticate
+
+from .service import authenticate, register_user
 
 from accounts.models import Accounts
 from accounts.schemas import RegisterShema, PublicSchema
@@ -41,20 +41,15 @@ auth_router = APIRouter()
 
 @auth_router.post('/register', response_model=PublicSchema)
 async def register(user: RegisterShema, session: SessionDep):
-    exist_user = await get_user(username=user.username, session=session)
-    if exist_user:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail='Такой пользователь уже есть'
+    try:
+        new_user = await register_user(
+            username=user.username,
+            email=user.email,
+            password=user.password,
+            session=session
         )
-    new_user = Accounts(
-        username=user.username,
-        hash_password=get_passowrd_hash(user.password),
-        email=user.email
-    )
-    session.add(new_user)
-    await session.commit()
-    await session.refresh(new_user)
+    except Exception:
+        raise
     return new_user
 
 
